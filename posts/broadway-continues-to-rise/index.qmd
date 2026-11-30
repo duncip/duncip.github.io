@@ -239,9 +239,13 @@ patchwork_f <- patchwork + plot_annotation(
     plot.title = element_text(size = rel(1.5),
                               hjust = 0.5)
 ))
+
+patchwork_f <- patchwork_f & theme(plot.title.position = "plot")
+
+ggsave("patchwork_f.png", patchwork_f, width = 16, height = 11, dpi = 300, bg = "white")
 ```
 
-![collection of graphs displaying broadway metrics over time](../../../images/patchwork_f.png)
+![collection of graphs displaying broadway metrics over time](patchwork_f.png)
 As mentioned before there are four metrics that can help us assess the popularity of Broadway shows over the last 35 years. Starting with the top-left plot there's been a clear year-on-year growth with a peak happening in 2018. A few reasons for the decrease in growth in 2019 include Bruce Springsteen's concert closed in 2018 and shows like Anastasia brought in a lot less money (44m to 9m for Anastaria). We'd expect revenue to go up as number of performances goes up but the fill shows that's not necessarily the case. 2008, for example, had a lot of performances but that growth wasn't reflected in revenue.
 
 The top-right chart, seats sold, shows the average has gone up considerably. Can see a clear shift beginning in 2015 which is when Hamilton opened and as both Hamilton and Book of Mormon have been consistently sold out since the start of their run, it's pushing number of seats sold up. It's also interesting that The Lion King, despite it's long run, is still consistently selling out 96-97% of its capacity.
@@ -254,8 +258,8 @@ Just to emphasise that more performances generally mean more money.. but not alw
 ggplot(performances_and_shows, aes(x = yearly_gross,
                                    y = number_of_performances)) +
   geom_point() + 
-  labs(x = "# of shows",
-       y = "yearly revenue",
+  labs(x = "yearly revenue",
+       y = "# of shows",
        title = "More performances, more money?")
 ```
 
@@ -311,6 +315,7 @@ grosses_summarised <- grosses_clean %>%
 
 
 ```{r sp_ticket_price}
+#| fig-width: 8
 grosses_summarised %>%
   filter(period == "quarter",
          show != "All") %>%
@@ -325,7 +330,7 @@ grosses_summarised %>%
        y = "Show",
        title = "Distribution of ticket prices for top 10 Broadway shows") +
   theme(
-    plot.title = element_text(hjust = 1.5)
+    plot.title.position = "plot"
   )
 ```
 
@@ -367,6 +372,7 @@ grosses_summarised %>%
   scale_y_continuous(labels = scales::percent_format()) +
   expand_limits(y = 0) +
   scale_color_igv() +
+  guides(colour = guide_legend(nrow = 4)) +
   labs(x = "",
        y = "seats sold",
        title = "Average % of sold seats per show") +
@@ -413,7 +419,7 @@ shows_static <- ggplot(yearly_top10_shows_rev,
   geom_tile(aes(y = yearly_gross / 2,
                 height = yearly_gross,
                 width = 0.9), alpha = 0.8, colour = NA) +
-  geom_text(aes(y = 0, label = paste(show, " ")),
+  geom_text(aes(y = 0, label = paste(str_wrap(show, 30), " ")),
             vjust = 0.2, hjust = 1) +
   coord_flip(clip = "off", expand = FALSE) +
   scale_y_continuous(labels = scales::comma) +
@@ -436,7 +442,7 @@ shows_static <- ggplot(yearly_top10_shows_rev,
           plot.subtitle=element_text(size=18, hjust=0.5, face="italic", color="grey"),
           plot.caption =element_text(size=8, hjust=0.5, face="italic", color="grey"),
           plot.background=element_blank(),
-         plot.margin = margin(2,2, 2, 4, "cm"))
+         plot.margin = margin(2, 2, 2, 8, "cm"))
 ```
 
 ```{r eval = FALSE}
@@ -454,7 +460,7 @@ anim = shows_static +
 animate(anim, 300, fps = 20,  width = 1200, height = 1000, renderer = gifski_renderer("yearly_top10_shows_br.gif"))
 ```
 
-![barchart race of highest grossing shows](../../../images/yearly_top10_shows_br.gif)
+![barchart race of highest grossing shows](yearly_top10_shows_br.gif)
 
 
 ## Conclusion
